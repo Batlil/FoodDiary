@@ -14,5 +14,8 @@ public class FoodDiaryContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<MealEntry>()
+            .HasIndex(x => new { x.DishName, x.MealType, x.EatenOn })
+            .IsUnique();
     }
 }

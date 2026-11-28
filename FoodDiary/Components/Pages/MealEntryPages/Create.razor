@@ -1,60 +1,73 @@
 ﻿@page "/mealentries/create"
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.Data.Sqlite
 @using FoodDiary.Models
 @inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
 @inject NavigationManager NavigationManager
 
 <PageTitle>Create</PageTitle>
-
 <h1>Create</h1>
-
 <h2>MealEntry</h2>
 <hr />
+
+@if (!string.IsNullOrWhiteSpace(error))
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
 <div class="row">
     <div class="col-md-4">
         <EditForm method="post" Model="MealEntry" OnValidSubmit="AddMealEntry" FormName="create" Enhance>
             <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" role="alert"/>
+            <ValidationSummary class="text-danger" role="alert" />
+
             <div class="mb-3">
-                <label for="dishname" class="form-label">DishName:</label> 
-                <InputSelect id="dishname" @bind-Value="MealEntry.DishName" class="form-control" /> 
-                <ValidationMessage For="() => MealEntry.DishName" class="text-danger" /> 
-            </div>        
+                <label for="dishname" class="form-label">DishName:</label>
+                <InputText id="dishname" @bind-Value="MealEntry.DishName" class="form-control" />
+                <ValidationMessage For="() => MealEntry.DishName" class="text-danger" />
+            </div>
+
             <div class="mb-3">
-                <label for="notes" class="form-label">Notes:</label> 
-                <InputSelect id="notes" @bind-Value="MealEntry.Notes" class="form-control" /> 
-                <ValidationMessage For="() => MealEntry.Notes" class="text-danger" /> 
-            </div>        
+                <label for="notes" class="form-label">Notes:</label>
+                <InputText id="notes" @bind-Value="MealEntry.Notes" class="form-control" />
+                <ValidationMessage For="() => MealEntry.Notes" class="text-danger" />
+            </div>
+
             <div class="mb-3">
-                <label for="mealtype" class="form-label">MealType:</label> 
-                <InputSelect id="mealtype" @bind-Value="MealEntry.MealType" class="form-control" >
-                <option value="@MealType.Breakfast">Breakfast</option>
-                <option value="@MealType.Lunch">Lunch</option>
-                <option value="@MealType.Dinner">Dinner</option>
-                <option value="@MealType.Snack">Snack</option>
-            </InputSelect> 
-                <ValidationMessage For="() => MealEntry.MealType" class="text-danger" /> 
-            </div>        
+                <label for="mealtype" class="form-label">MealType:</label>
+                <InputSelect id="mealtype" @bind-Value="MealEntry.MealType" class="form-control">
+                    <option value="@MealType.Breakfast">Breakfast</option>
+                    <option value="@MealType.Lunch">Lunch</option>
+                    <option value="@MealType.Dinner">Dinner</option>
+                    <option value="@MealType.Snack">Snack</option>
+                </InputSelect>
+                <ValidationMessage For="() => MealEntry.MealType" class="text-danger" />
+            </div>
+
             <div class="mb-3">
-                <label for="calories" class="form-label">Calories:</label> 
-                <InputNumber id="calories" @bind-Value="MealEntry.Calories" class="form-control" /> 
-                <ValidationMessage For="() => MealEntry.Calories" class="text-danger" /> 
-            </div>        
+                <label for="calories" class="form-label">Calories:</label>
+                <InputNumber id="calories" @bind-Value="MealEntry.Calories" class="form-control" />
+                <ValidationMessage For="() => MealEntry.Calories" class="text-danger" />
+            </div>
+
             <div class="mb-3">
-                <label for="targetcalories" class="form-label">TargetCalories:</label> 
-                <InputNumber id="targetcalories" @bind-Value="MealEntry.TargetCalories" class="form-control" /> 
-                <ValidationMessage For="() => MealEntry.TargetCalories" class="text-danger" /> 
-            </div>        
+                <label for="targetcalories" class="form-label">TargetCalories:</label>
+                <InputNumber id="targetcalories" @bind-Value="MealEntry.TargetCalories" class="form-control" />
+                <ValidationMessage For="() => MealEntry.TargetCalories" class="text-danger" />
+            </div>
+
             <div class="mb-3">
-                <label for="eatenon" class="form-label">EatenOn:</label> 
-                <InputDate id="eatenon" @bind-Value="MealEntry.EatenOn" class="form-control" /> 
-                <ValidationMessage For="() => MealEntry.EatenOn" class="text-danger" /> 
-            </div>        
+                <label for="eatenon" class="form-label">EatenOn:</label>
+                <InputDate id="eatenon" @bind-Value="MealEntry.EatenOn" class="form-control" />
+                <ValidationMessage For="() => MealEntry.EatenOn" class="text-danger" />
+            </div>
+
             <div class="mb-3">
-                <label for="isbalanced" class="form-label">IsBalanced:</label> 
-                <InputCheckbox id="isbalanced" @bind-Value="MealEntry.IsBalanced" class="form-check-input" /> 
-                <ValidationMessage For="() => MealEntry.IsBalanced" class="text-danger" /> 
-            </div>        
+                <label for="isbalanced" class="form-label">IsBalanced:</label>
+                <InputCheckbox id="isbalanced" @bind-Value="MealEntry.IsBalanced" class="form-check-input" />
+                <ValidationMessage For="() => MealEntry.IsBalanced" class="text-danger" />
+            </div>
+
             <button type="submit" class="btn btn-primary">Create</button>
         </EditForm>
     </div>
@@ -66,20 +79,31 @@
 
 @code {
     [SupplyParameterFromForm]
-    private MealEntry MealEntry { get; set; } = default!;
+    private MealEntry MealEntry { get; set; } = new();
 
-    protected override void OnInitialized() => MealEntry ??= new();
+    private string? error;
 
-    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task AddMealEntry()
     {
+        error = null;
+
+        if (MealEntry.TargetCalories is int target && MealEntry.Calories > target)
+        {
+            error = "Фактична калорійність не може перевищувати цільову калорійність";
+            return;
+        }
+
         using var context = DbFactory.CreateDbContext();
-        if (string.IsNullOrWhiteSpace(MealEntry.DishName)) MealEntry.DishName = "Без назви";
         context.MealEntries.Add(MealEntry);
-        await context.SaveChangesAsync();
-        NavigationManager.NavigateTo("/mealentries");
+
+        try
+        {
+            await context.SaveChangesAsync();
+            NavigationManager.NavigateTo("/mealentries");
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            error = "Запис із такою стравою, прийомом їжі та датою вже існує";
+        }
     }
 }
-
-
-
