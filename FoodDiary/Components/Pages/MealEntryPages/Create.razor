@@ -4,6 +4,7 @@
 @using FoodDiary.Models
 @inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Create> Logger
 
 <PageTitle>Новий запис — Раціон</PageTitle>
 <h1>Новий запис</h1>
@@ -142,6 +143,7 @@
         try
         {
             await context.SaveChangesAsync();
+            Logger.LogInformation("Створено запис {Id}", MealEntry.Id);
             NavigationManager.NavigateTo("/mealentries?saved=true");
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })

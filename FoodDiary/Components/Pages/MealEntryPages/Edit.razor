@@ -4,6 +4,7 @@
 @using FoodDiary.Models
 @inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Edit> Logger
 
 <PageTitle>Редагування запису — Раціон</PageTitle>
 <h1>Редагування запису</h1>
@@ -17,7 +18,10 @@
 
 @if (MealEntry is null)
 {
-    <p><em>Завантаження...</em></p>
+    <div class="alert alert-warning">
+        Запис не знайдено — можливо, його видалено.
+        <a href="/mealentries">До переліку</a>.
+    </div>
 }
 else
 {
@@ -125,11 +129,6 @@ else
         foodPlaces = await context.FoodPlaces.OrderBy(x => x.Name).ToListAsync();
 
         MealEntry ??= await context.MealEntries.FirstOrDefaultAsync(m => m.Id == Id);
-
-        if (MealEntry is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 
     private async Task UpdateMealEntry()
@@ -155,13 +154,14 @@ else
         try
         {
             await context.SaveChangesAsync();
+            Logger.LogInformation("Змінено запис {Id}", MealEntry.Id);
             NavigationManager.NavigateTo("/mealentries?saved=true");
         }
         catch (DbUpdateConcurrencyException)
         {
             if (!MealEntryExists(MealEntry.Id))
             {
-                NavigationManager.NotFound();
+                MealEntry = null;
             }
             else
             {

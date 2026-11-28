@@ -18,3 +18,12 @@
 - `GET /api/mealentries` — повертає перелік записів раціону у форматі JSON.
 - `GET /api/mealentries/{id}` — повертає один запис раціону за ідентифікатором або `404 Not Found`, якщо запис не знайдено.
 - `GET /api/summary` — повертає зведені дані щодо записів раціону та калорійності.
+
+## Як запустити
+
+Вимоги: встановлений **.NET SDK 10**.
+
+1. Клонуйте репозиторій у порожній каталог та перейдіть до нього:
+   ```bash
+   git clone [https://github.com/Batlil/FoodDiary.git](https://github.com/Batlil/FoodDiary.git)
+   cd FoodDiary

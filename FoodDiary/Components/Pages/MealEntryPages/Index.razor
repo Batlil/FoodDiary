@@ -4,6 +4,7 @@
 @using FoodDiary.Models
 @using FoodDiary.Data
 @inject IDbContextFactory<FoodDiaryContext> DbFactory
+@inject IConfiguration Config
 
 <PageTitle>Раціон — FoodDiary</PageTitle>
 
@@ -84,7 +85,7 @@ else
 }
 
 @code {
-    private const int PageSize = 10;
+    private int PageSize => Config.GetValue<int>("FoodDiary:PageSize", 10);
 
     [SupplyParameterFromQuery(Name = "saved")]
     public bool Saved { get; set; }

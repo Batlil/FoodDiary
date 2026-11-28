@@ -13,7 +13,10 @@
     <hr />
     @if (mealentry is null)
     {
-        <p><em>Loading...</em></p>
+        <div class="alert alert-warning">
+            Запис не знайдено — можливо, його видалено.
+            <a href="/mealentries">До переліку</a>.
+        </div>
     }
     else
     {
@@ -38,10 +41,5 @@
             .Include(m => m.MealCategory)
             .Include(m => m.FoodPlace)
             .FirstOrDefaultAsync(m => m.Id == Id);
-
-        if (mealentry is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 }

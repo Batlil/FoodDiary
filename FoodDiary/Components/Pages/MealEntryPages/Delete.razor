@@ -3,6 +3,7 @@
 @using FoodDiary.Models
 @inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Delete> Logger
 
 <PageTitle>Видалення запису — FoodDiary</PageTitle>
 
@@ -12,7 +13,10 @@
     <hr />
     @if (mealentry is null)
     {
-        <p><em>Завантаження...</em></p>
+        <div class="alert alert-warning">
+            Запис не знайдено — можливо, його видалено.
+            <a href="/mealentries">До переліку</a>.
+        </div>
     }
     else
     {
@@ -38,18 +42,20 @@
             .Include(m => m.MealCategory)
             .Include(m => m.FoodPlace)
             .FirstOrDefaultAsync(m => m.Id == Id);
-
-        if (mealentry is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 
     private async Task DeleteMealEntry()
     {
+        if (mealentry is null)
+        {
+            return;
+        }
+
+        var deletedId = mealentry.Id;
         using var context = DbFactory.CreateDbContext();
-        context.MealEntries.Remove(mealentry!);
+        context.MealEntries.Remove(mealentry);
         await context.SaveChangesAsync();
+        Logger.LogInformation("Видалено запис {Id}", deletedId);
         NavigationManager.NavigateTo("/mealentries");
     }
 }
