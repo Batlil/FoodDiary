@@ -5,9 +5,9 @@
 @inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Edit</PageTitle>
-<h1>Edit</h1>
-<h2>MealEntry</h2>
+<PageTitle>Редагування запису — Раціон</PageTitle>
+<h1>Редагування запису</h1>
+<h2>Запис раціону</h2>
 <hr />
 
 @if (!string.IsNullOrWhiteSpace(error))
@@ -17,7 +17,7 @@
 
 @if (MealEntry is null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>Завантаження...</em></p>
 }
 else
 {
@@ -29,20 +29,20 @@ else
                 <input type="hidden" name="MealEntry.Id" value="@MealEntry.Id" />
 
                 <div class="mb-3">
-                    <label for="dishname" class="form-label">DishName:</label>
+                    <label for="dishname" class="form-label">Назва страви:</label>
                     <InputText id="dishname" @bind-Value="MealEntry.DishName" class="form-control" />
                     <ValidationMessage For="() => MealEntry.DishName" class="text-danger" />
                 </div>
 
                 <div class="mb-3">
-                    <label for="notes" class="form-label">Notes:</label>
+                    <label for="notes" class="form-label">Примітки:</label>
                     <InputText id="notes" @bind-Value="MealEntry.Notes" class="form-control" />
                     <ValidationMessage For="() => MealEntry.Notes" class="text-danger" />
                 </div>
 
                 <div class="mb-3">
-                    <label for="mealtype" class="form-label">MealType:</label>
-                    <InputSelect id="mealtype" @bind-Value="MealEntry.MealType" class="form-control">
+                    <label for="mealtype" class="form-label">Прийом їжі:</label>
+                    <InputSelect id="mealtype" @bind-Value="MealEntry.MealType" class="form-select">
                         <option value="@MealType.Breakfast">Breakfast</option>
                         <option value="@MealType.Lunch">Lunch</option>
                         <option value="@MealType.Dinner">Dinner</option>
@@ -74,37 +74,37 @@ else
                 </div>
 
                 <div class="mb-3">
-                    <label for="calories" class="form-label">Calories:</label>
+                    <label for="calories" class="form-label">Калорії:</label>
                     <InputNumber id="calories" @bind-Value="MealEntry.Calories" class="form-control" />
                     <ValidationMessage For="() => MealEntry.Calories" class="text-danger" />
                 </div>
 
                 <div class="mb-3">
-                    <label for="targetcalories" class="form-label">TargetCalories:</label>
+                    <label for="targetcalories" class="form-label">Цільові калорії:</label>
                     <InputNumber id="targetcalories" @bind-Value="MealEntry.TargetCalories" class="form-control" />
                     <ValidationMessage For="() => MealEntry.TargetCalories" class="text-danger" />
                 </div>
 
                 <div class="mb-3">
-                    <label for="eatenon" class="form-label">EatenOn:</label>
+                    <label for="eatenon" class="form-label">Дата споживання:</label>
                     <InputDate id="eatenon" @bind-Value="MealEntry.EatenOn" class="form-control" />
                     <ValidationMessage For="() => MealEntry.EatenOn" class="text-danger" />
                 </div>
 
                 <div class="mb-3">
-                    <label for="isbalanced" class="form-label">IsBalanced:</label>
+                    <label for="isbalanced" class="form-label">Збалансовано:</label>
                     <InputCheckbox id="isbalanced" @bind-Value="MealEntry.IsBalanced" class="form-check-input" />
                     <ValidationMessage For="() => MealEntry.IsBalanced" class="text-danger" />
                 </div>
 
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="submit" class="btn btn-primary">Зберегти</button>
             </EditForm>
         </div>
     </div>
 }
 
 <div>
-    <a href="/mealentries">Back to List</a>
+    <a href="/mealentries">Назад до списку</a>
 </div>
 
 @code {
@@ -147,7 +147,7 @@ else
             return;
         }
 
-        MealEntry.DishNameSearch = MealEntry.DishName.ToLowerInvariant();
+        MealEntry.DishNameSearch = (MealEntry.DishName ?? string.Empty).Trim().ToLowerInvariant();
 
         await using var context = await DbFactory.CreateDbContextAsync();
         context.Attach(MealEntry).State = EntityState.Modified;
@@ -155,7 +155,7 @@ else
         try
         {
             await context.SaveChangesAsync();
-            NavigationManager.NavigateTo("/mealentries");
+            NavigationManager.NavigateTo("/mealentries?saved=true");
         }
         catch (DbUpdateConcurrencyException)
         {

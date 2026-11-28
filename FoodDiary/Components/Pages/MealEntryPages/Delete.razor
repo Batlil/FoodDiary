@@ -4,24 +4,23 @@
 @inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Delete</PageTitle>
+<PageTitle>Видалення запису — FoodDiary</PageTitle>
 
-<h1>Delete</h1>
+<h1>Видалення запису</h1>
 
-<p>Are you sure you want to delete this?</p>
 <div>
-    <h2>MealEntry</h2>
     <hr />
     @if (mealentry is null)
     {
-        <p><em>Loading...</em></p>
+        <p><em>Завантаження...</em></p>
     }
     else
     {
+        <h3>Видалити «@mealentry.DishName»?</h3>
         <MealEntryCard MealEntry="mealentry" Caption="Перевірте, що видаляєте" ShowDetails="false" />
         <EditForm method="post" Model="mealentry" OnValidSubmit="DeleteMealEntry" FormName="delete" Enhance>
-            <button type="submit" class="btn btn-danger" disabled="@(mealentry is null)">Delete</button> |
-            <a href="/mealentries">Back to List</a>
+            <button type="submit" class="btn btn-danger" disabled="@(mealentry is null)">Видалити</button> |
+            <a href="/mealentries">Назад до списку</a>
         </EditForm>
     }
 </div>
