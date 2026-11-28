@@ -134,6 +134,8 @@
             return;
         }
 
+        MealEntry.DishNameSearch = (MealEntry.DishName ?? string.Empty).Trim().ToLowerInvariant();
+
         await using var context = await DbFactory.CreateDbContextAsync();
         context.MealEntries.Add(MealEntry);
 

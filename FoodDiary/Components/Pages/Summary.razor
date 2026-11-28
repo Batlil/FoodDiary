@@ -1,0 +1,122 @@
+﻿@page "/summary"
+@using Microsoft.EntityFrameworkCore
+@using FoodDiary.Data
+@using FoodDiary.Services
+@inject IDbContextFactory<FoodDiaryContext> DbFactory
+
+<PageTitle>Зведення</PageTitle>
+
+<h1>Зведення</h1>
+
+@if (total.Count == 0)
+{
+    <div class="alert alert-info">
+        Записів ще немає, тому підсумовувати нема чого.
+        <a href="/mealentries/create">Додайте перший запис</a>.
+    </div>
+}
+else
+{
+    <h2>За категоріями</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Категорія</th>
+                <th>Кількість</th>
+                <th>Усього ккал</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in byCategory)
+            {
+                <tr>
+                    <td>@r.Name</td>
+                    <td>@r.Count</td>
+                    <td>@r.TotalCalories</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="table-secondary fw-bold">
+                <td>@total.Name</td>
+
+                <td>@total.Count</td>
+                <td>@total.TotalCalories</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <h2>За періодами</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Період</th>
+                <th>Кількість</th>
+                <th>Усього ккал</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in byMonth)
+            {
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+               <tr>
+                    <td>@r.Name</td>
+                    <td>@r.Count</td>
+                    <td>@r.TotalCalories</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<SummaryRow> byCategory = new();
+ 
+
+
+
+
+
+
+
+
+
+
+
+   private List<SummaryRow> byMonth = new();
+    private SummaryRow total = new("Усього", 0, 0);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        byCategory = await SummaryCalculator.ByCategoryAsync(db.MealEntries);
+        byMonth = await SummaryCalculator.ByMonthAsync(db.MealEntries);
+ 
+
+
+
+
+
+
+
+       total = await SummaryCalculator.TotalAsync(db.MealEntries);
+    }
+}
