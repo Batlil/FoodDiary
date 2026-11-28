@@ -13,7 +13,32 @@
     <a href="mealentries/create" class="btn btn-primary">Додати запис</a>
 </p>
 
-<QuickGrid Class="table" Items="@GetPagedMeals()">
+<form method="get" class="row g-2 mb-3">
+    <div class="col">
+        <input name="search" value="@Search" class="form-control" placeholder="Пошук за назвою страви" />
+    </div>
+    <div class="col">
+        <select name="categoryId" class="form-select">
+            <option value="">Усі категорії</option>
+            @foreach (var c in categories)
+            {
+                <option value="@c.Id" selected="@(CategoryId == c.Id)">@c.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col">
+        <select name="sort" class="form-select">
+            <option value="">За назвою</option>
+            <option value="calories" selected="@(Sort == "calories")">За калорійністю</option>
+            <option value="date" selected="@(Sort == "date")">За датою</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Шукати</button>
+    </div>
+</form>
+
+<QuickGrid Class="table" Items="@meals.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
     <PropertyColumn Property="m => m.DishName" Title="Страва" />
     <PropertyColumn Property="m => m.MealType" Title="Прийом їжі" />
     <PropertyColumn Property="m => m.MealCategory != null ? m.MealCategory.Name : string.Empty" Title="Категорія" />
@@ -33,12 +58,12 @@
 <nav class="mt-3">
     @if (CurrentPage > 1)
     {
-        <a class="btn btn-outline-secondary" href="@($"mealentries?page={CurrentPage - 1}")">Назад</a>
+        <a class="btn btn-outline-secondary" href="@($"mealentries?page={CurrentPage - 1}&search={Search}&categoryId={CategoryId}&sort={Sort}")">Назад</a>
     }
     <span class="mx-2">Сторінка @CurrentPage</span>
-    @if (TotalCount > CurrentPage * PageSize)
+    @if (meals.Count > CurrentPage * PageSize)
     {
-        <a class="btn btn-outline-secondary" href="@($"mealentries?page={CurrentPage + 1}")">Далі</a>
+        <a class="btn btn-outline-secondary" href="@($"mealentries?page={CurrentPage + 1}&search={Search}&categoryId={CategoryId}&sort={Sort}")">Далі</a>
     }
 </nav>
 
@@ -48,24 +73,53 @@
     [SupplyParameterFromQuery]
     public int? Page { get; set; }
 
+    [SupplyParameterFromQuery]
+    public string? Search { get; set; }
+
+    [SupplyParameterFromQuery]
+    public int? CategoryId { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Sort { get; set; }
+
     private int CurrentPage => Page is > 0 ? Page.Value : 1;
 
-    private FoodDiaryContext? _context;
-    private int TotalCount;
+    private List<MealEntry> meals = new();
+    private List<MealCategory> categories = new();
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        _context = DbFactory.CreateDbContext();
-        TotalCount = _context.MealEntries.Count();
+        await using var db = await DbFactory.CreateDbContextAsync();
+        categories = await db.MealCategories.OrderBy(c => c.Name).ToListAsync();
+        meals = await LoadAsync();
     }
 
-    private IQueryable<MealEntry> GetPagedMeals()
+    private async Task<List<MealEntry>> LoadAsync()
     {
-        return _context!.MealEntries
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var q = db.MealEntries
             .Include(m => m.MealCategory)
             .Include(m => m.FoodPlace)
-            .OrderBy(m => m.Id)
-            .Skip((CurrentPage - 1) * PageSize)
-            .Take(PageSize);
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(Search))
+        {
+            var s = Search.Trim().ToLowerInvariant();
+            q = q.Where(m => m.DishNameSearch.Contains(s));
+        }
+
+        if (CategoryId is int id)
+        {
+            q = q.Where(m => m.MealCategoryId == id);
+        }
+
+        q = Sort switch
+        {
+            "calories" => q.OrderByDescending(m => m.Calories),
+            "date" => q.OrderByDescending(m => m.EatenOn),
+            _ => q.OrderBy(m => m.DishName)
+        };
+
+        return await q.ToListAsync();
     }
 }

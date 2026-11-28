@@ -63,6 +63,10 @@ namespace FoodDiary.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("DishNameSearch")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<DateOnly>("EatenOn")
                         .HasColumnType("TEXT");
 

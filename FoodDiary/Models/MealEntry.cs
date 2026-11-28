@@ -10,6 +10,8 @@ public class MealEntry
     [StringLength(100, MinimumLength = 2, ErrorMessage = "Назва страви має містити від 2 до 100 символів")]
     public string DishName { get; set; } = "";
 
+    public string DishNameSearch { get; set; } = "";
+
     [StringLength(300, ErrorMessage = "Нотатки не можуть перевищувати 300 символів")]
     public string? Notes { get; set; }
 
