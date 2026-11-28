@@ -1,0 +1,33 @@
+﻿<div class="card mb-3">
+    <div class="card-body">
+        @if (!string.IsNullOrWhiteSpace(Caption))
+        {
+            <h6 class="text-muted mb-2">@Caption</h6>
+        }
+        <h5 class="card-title">@MealEntry.DishName</h5>
+        <p class="card-text mb-1"><strong>Прийом їжі:</strong> @MealEntry.MealType</p>
+        <p class="card-text mb-1"><strong>Калорії:</strong> @MealEntry.Calories ккал</p>
+        <p class="card-text mb-1"><strong>Дата:</strong> @MealEntry.EatenOn</p>
+
+        @if (ShowDetails)
+        {
+            <p class="card-text mb-1"><strong>Цільові ккал:</strong> @(MealEntry.TargetCalories?.ToString() ?? "—")</p>
+            <p class="card-text mb-1"><strong>Збалансовано:</strong> @(MealEntry.IsBalanced ? "Так" : "Ні")</p>
+            @if (!string.IsNullOrWhiteSpace(MealEntry.Notes))
+            {
+                <p class="card-text mb-0"><strong>Нотатки:</strong> @MealEntry.Notes</p>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public MealEntry MealEntry { get; set; } = default!;
+
+    [Parameter]
+    public string? Caption { get; set; }
+
+    [Parameter]
+    public bool ShowDetails { get; set; } = true;
+}
