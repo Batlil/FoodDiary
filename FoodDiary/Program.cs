@@ -1,6 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Scalar.AspNetCore;
 using FoodDiary.Data;
 using FoodDiary.Components;
+using FoodDiary.Api;
+using FoodDiary.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,11 +13,11 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddDbContextFactory<FoodDiaryContext>(o =>
-    o.UseSqlite("Data Source=fooddiary.db")
-        .LogTo(Console.WriteLine, LogLevel.Information));
+    o.UseSqlite("Data Source=fooddiary.db"));
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
@@ -25,6 +29,12 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
     app.UseMigrationsEndPoint();
 }
+else
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
 app.UseStatusCodePagesWithReExecute("/not-found");
 app.UseHttpsRedirection();
 
@@ -33,5 +43,57 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+var api = app.MapGroup("/api");
+
+api.MapGet("/mealentries", async Task<Ok<List<MealEntryDto>>> (IDbContextFactory<FoodDiaryContext> f) =>
+{
+    await using var db = await f.CreateDbContextAsync();
+    var data = await db.MealEntries
+        .Include(x => x.MealCategory)
+        .Include(x => x.FoodPlace)
+        .Select(x => new MealEntryDto(
+            x.Id,
+            x.DishName,
+            x.MealType,
+            x.MealCategory != null ? x.MealCategory.Name : string.Empty,
+            x.FoodPlace != null ? x.FoodPlace.Name : string.Empty,
+            x.Calories,
+            x.TargetCalories,
+            x.EatenOn,
+            x.IsBalanced))
+        .ToListAsync();
+
+    return TypedResults.Ok(data);
+});
+
+api.MapGet("/mealentries/{id:int}", async Task<Results<Ok<MealEntryDto>, NotFound>> (
+    int id, IDbContextFactory<FoodDiaryContext> f) =>
+{
+    await using var db = await f.CreateDbContextAsync();
+    var item = await db.MealEntries
+        .Where(x => x.Id == id)
+        .Select(x => new MealEntryDto(
+            x.Id,
+            x.DishName,
+            x.MealType,
+            x.MealCategory != null ? x.MealCategory.Name : string.Empty,
+            x.FoodPlace != null ? x.FoodPlace.Name : string.Empty,
+            x.Calories,
+            x.TargetCalories,
+            x.EatenOn,
+            x.IsBalanced))
+        .FirstOrDefaultAsync();
+
+    return item is null
+        ? TypedResults.NotFound()
+        : TypedResults.Ok(item);
+});
+
+api.MapGet("/summary", async Task<Ok<List<SummaryRow>>> (IDbContextFactory<FoodDiaryContext> f) =>
+{
+    await using var db = await f.CreateDbContextAsync();
+    return TypedResults.Ok(await SummaryCalculator.ByCategoryAsync(db.MealEntries));
+});
 
 app.Run();

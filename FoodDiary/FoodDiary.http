@@ -1,0 +1,13 @@
+﻿@host = http://localhost:5187
+
+### Перелік записів раціону
+GET {{host}}/api/mealentries
+
+### Один запис за ідентифікатором
+GET {{host}}/api/mealentries/1
+
+### Неіснуючий запис (очікуємо 404)
+GET {{host}}/api/mealentries/99999
+
+### Зведення
+GET {{host}}/api/summary
