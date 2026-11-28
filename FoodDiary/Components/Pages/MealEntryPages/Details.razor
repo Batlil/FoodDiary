@@ -15,7 +15,8 @@
     {
         <p><em>Loading...</em></p>
     }
-    else {
+    else
+    {
         <MealEntryCard MealEntry="mealentry" Caption="Подробиці запису" />
         <div>
             <a href="@($"/mealentries/edit?id={mealentry.Id}")">Edit</a> |
@@ -33,7 +34,10 @@
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        mealentry = await context.MealEntries.FirstOrDefaultAsync(m => m.Id == Id);
+        mealentry = await context.MealEntries
+            .Include(m => m.MealCategory)
+            .Include(m => m.FoodPlace)
+            .FirstOrDefaultAsync(m => m.Id == Id);
 
         if (mealentry is null)
         {
@@ -41,4 +45,3 @@
         }
     }
 }
-

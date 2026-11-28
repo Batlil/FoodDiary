@@ -1,0 +1,36 @@
+@page "/foodplaces"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using FoodDiary.Models
+@using FoodDiary.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="foodplaces/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.FoodPlaces">
+    <PropertyColumn Property="foodplace => foodplace.Name" />
+
+    <TemplateColumn Context="foodplace">
+        <a href="@($"foodplaces/edit?id={foodplace.Id}")">Edit</a> |
+        <a href="@($"foodplaces/details?id={foodplace.Id}")">Details</a> |
+        <a href="@($"foodplaces/delete?id={foodplace.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private FoodDiaryContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

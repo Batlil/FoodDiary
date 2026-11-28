@@ -16,7 +16,8 @@
     {
         <p><em>Loading...</em></p>
     }
-    else {
+    else
+    {
         <MealEntryCard MealEntry="mealentry" Caption="Перевірте, що видаляєте" ShowDetails="false" />
         <EditForm method="post" Model="mealentry" OnValidSubmit="DeleteMealEntry" FormName="delete" Enhance>
             <button type="submit" class="btn btn-danger" disabled="@(mealentry is null)">Delete</button> |
@@ -34,7 +35,10 @@
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        mealentry = await context.MealEntries.FirstOrDefaultAsync(m => m.Id == Id);
+        mealentry = await context.MealEntries
+            .Include(m => m.MealCategory)
+            .Include(m => m.FoodPlace)
+            .FirstOrDefaultAsync(m => m.Id == Id);
 
         if (mealentry is null)
         {
@@ -50,4 +54,3 @@
         NavigationManager.NavigateTo("/mealentries");
     }
 }
-

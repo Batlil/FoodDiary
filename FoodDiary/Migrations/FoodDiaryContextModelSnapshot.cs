@@ -17,6 +17,38 @@ namespace FoodDiary.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("FoodDiary.Models.FoodPlace", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FoodPlaces");
+                });
+
+            modelBuilder.Entity("FoodDiary.Models.MealCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MealCategories");
+                });
+
             modelBuilder.Entity("FoodDiary.Models.MealEntry", b =>
                 {
                     b.Property<int>("Id")
@@ -28,20 +60,26 @@ namespace FoodDiary.Migrations
 
                     b.Property<string>("DishName")
                         .IsRequired()
-                        .HasMaxLength(120)
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly>("EatenOn")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("FoodPlaceId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("IsBalanced")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MealCategoryId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("MealType")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Notes")
-                        .HasMaxLength(400)
+                        .HasMaxLength(300)
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("TargetCalories")
@@ -49,10 +87,33 @@ namespace FoodDiary.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FoodPlaceId");
+
+                    b.HasIndex("MealCategoryId");
+
                     b.HasIndex("DishName", "MealType", "EatenOn")
                         .IsUnique();
 
                     b.ToTable("MealEntries");
+                });
+
+            modelBuilder.Entity("FoodDiary.Models.MealEntry", b =>
+                {
+                    b.HasOne("FoodDiary.Models.FoodPlace", "FoodPlace")
+                        .WithMany()
+                        .HasForeignKey("FoodPlaceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FoodDiary.Models.MealCategory", "MealCategory")
+                        .WithMany()
+                        .HasForeignKey("MealCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FoodPlace");
+
+                    b.Navigation("MealCategory");
                 });
 #pragma warning restore 612, 618
         }

@@ -45,6 +45,28 @@
             </div>
 
             <div class="mb-3">
+                <label for="mealcategory" class="form-label">Категорія:</label>
+                <InputSelect id="mealcategory" @bind-Value="MealEntry.MealCategoryId" class="form-select">
+                    @foreach (var item in mealCategories)
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => MealEntry.MealCategoryId" class="text-danger" />
+            </div>
+
+            <div class="mb-3">
+                <label for="foodplace" class="form-label">Місце:</label>
+                <InputSelect id="foodplace" @bind-Value="MealEntry.FoodPlaceId" class="form-select">
+                    @foreach (var item in foodPlaces)
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => MealEntry.FoodPlaceId" class="text-danger" />
+            </div>
+
+            <div class="mb-3">
                 <label for="calories" class="form-label">Calories:</label>
                 <InputNumber id="calories" @bind-Value="MealEntry.Calories" class="form-control" />
                 <ValidationMessage For="() => MealEntry.Calories" class="text-danger" />
@@ -81,7 +103,26 @@
     [SupplyParameterFromForm]
     private MealEntry MealEntry { get; set; } = new();
 
+    private List<MealCategory> mealCategories = new();
+    private List<FoodPlace> foodPlaces = new();
     private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var context = await DbFactory.CreateDbContextAsync();
+        mealCategories = await context.MealCategories.OrderBy(x => x.Name).ToListAsync();
+        foodPlaces = await context.FoodPlaces.OrderBy(x => x.Name).ToListAsync();
+
+        if (MealEntry.MealCategoryId == 0 && mealCategories.Count > 0)
+        {
+            MealEntry.MealCategoryId = mealCategories[0].Id;
+        }
+
+        if (MealEntry.FoodPlaceId == 0 && foodPlaces.Count > 0)
+        {
+            MealEntry.FoodPlaceId = foodPlaces[0].Id;
+        }
+    }
 
     private async Task AddMealEntry()
     {
@@ -93,7 +134,7 @@
             return;
         }
 
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         context.MealEntries.Add(MealEntry);
 
         try
