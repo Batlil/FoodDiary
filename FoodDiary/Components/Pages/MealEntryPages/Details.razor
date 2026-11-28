@@ -1,0 +1,58 @@
+@page "/mealentries/details"
+@using Microsoft.EntityFrameworkCore
+@using FoodDiary.Models
+@inject IDbContextFactory<FoodDiary.Data.FoodDiaryContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>MealEntry</h2>
+    <hr />
+    @if (mealentry is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">DishName</dt>
+            <dd class="col-sm-10">@mealentry.DishName</dd>
+            <dt class="col-sm-2">Notes</dt>
+            <dd class="col-sm-10">@mealentry.Notes</dd>
+            <dt class="col-sm-2">MealType</dt>
+            <dd class="col-sm-10">@mealentry.MealType</dd>
+            <dt class="col-sm-2">Calories</dt>
+            <dd class="col-sm-10">@mealentry.Calories</dd>
+            <dt class="col-sm-2">TargetCalories</dt>
+            <dd class="col-sm-10">@mealentry.TargetCalories</dd>
+            <dt class="col-sm-2">EatenOn</dt>
+            <dd class="col-sm-10">@mealentry.EatenOn</dd>
+            <dt class="col-sm-2">IsBalanced</dt>
+            <dd class="col-sm-10">@mealentry.IsBalanced</dd>
+        </dl>
+        <div>
+            <a href="@($"/mealentries/edit?id={mealentry.Id}")">Edit</a> |
+            <a href="@($"/mealentries")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private MealEntry? mealentry;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        mealentry = await context.MealEntries.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (mealentry is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

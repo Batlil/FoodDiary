@@ -1,0 +1,95 @@
+﻿@page "/mealentries"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using FoodDiary.Models
+@using FoodDiary.Data
+@inject IDbContextFactory<FoodDiaryContext> DbFactory
+
+<PageTitle>Раціон</PageTitle>
+
+<h1>Раціон</h1>
+
+<p>
+    <a href="mealentries/create" class="btn btn-primary">Додати запис</a>
+</p>
+
+<QuickGrid Class="table" Items="@GetPagedMeals()">
+    <PropertyColumn Property="m => m.DishName" Title="Страва" />
+    <PropertyColumn Property="m => m.MealType" Title="Прийом їжі" />
+    <PropertyColumn Property="m => m.Calories" Title="Калорії" />
+    <PropertyColumn Property="m => m.TargetCalories" Title="Цільові ккал" />
+    <PropertyColumn Property="m => m.EatenOn" Title="Дата" />
+    <PropertyColumn Property="m => m.IsBalanced" Title="Збалансовано" />
+
+    <TemplateColumn Context="m">
+        <a href="@($"mealentries/details?id={m.Id}")">Деталі</a> |
+        <a href="@($"mealentries/edit?id={m.Id}")">Редагувати</a> |
+        <a href="@($"mealentries/delete?id={m.Id}")">Видалити</a>
+    </TemplateColumn>
+</QuickGrid>
+
+<nav class="mt-3">
+    @if (CurrentPage > 1)
+    {
+        <a class="btn btn-outline-secondary" href="@($"mealentries?page={CurrentPage - 1}")">Назад</a>
+    }
+    <span class="mx-2">Сторінка @CurrentPage</span>
+    @if (TotalCount > CurrentPage * PageSize)
+    {
+        <a class="btn btn-outline-secondary" href="@($"mealentries?page={CurrentPage + 1}")">Далі</a>
+    }
+</nav>
+
+@code {
+ 
+
+
+
+
+
+
+   private const int PageSize = 10;
+
+    [SupplyParameterFromQuery]
+    public int? Page { get; set; }
+
+    private int CurrentPage => Page is > 0 ? Page.Value : 1;
+
+    private FoodDiaryContext? _context;
+    private int TotalCount;
+
+    protected override void OnInitialized()
+    {
+ 
+
+
+
+
+
+
+
+
+
+
+
+       _context = DbFactory.CreateDbContext();
+        TotalCount = _context.MealEntries.Count();
+    }
+
+    private IQueryable<MealEntry> GetPagedMeals()
+    {
+        return _context!.MealEntries
+            .OrderBy(m => m.Id)
+            .Skip((CurrentPage - 1) * PageSize)
+ 
+
+
+
+
+
+
+
+
+           .Take(PageSize);
+    }
+}
